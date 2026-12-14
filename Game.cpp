@@ -8,18 +8,15 @@ const std::array<sf::Color, 4> Stone::m_colorLUT = {
 };
 
 Game::Game()
-    : window(sf::VideoMode({(unsigned)WIDTH, (unsigned)HEIGHT}), "Arkanoid test"),
-      paletka(320.f, 440.f, 100.f, 20.f, 8.f),
-      pilka(320.f, 300.f, 4.f, 3.f, 8.f)
+    : m_paletka(400.f, 540.f, 100.f, 20.f, 8.f),
+      m_pilka(400.f, 350.f, 4.f, 3.f, 8.f)
 {
-    window.setFramerateLimit(60);
-
     const int ILOSC_KOLUMN = 6;
     const int ILOSC_WIERSZY = 7;
     const float ROZMIAR_BLOKU_Y = 25.f;
     const float ROZMIAR_BLOKU_X = (WIDTH - (ILOSC_KOLUMN - 1) * 2.f) / ILOSC_KOLUMN;
 
-    bloki.reserve(ILOSC_KOLUMN * ILOSC_WIERSZY);
+    m_bloki.reserve(ILOSC_KOLUMN * ILOSC_WIERSZY);
 
     for (int y = 0; y < ILOSC_WIERSZY; y++) {
         for (int x = 0; x < ILOSC_KOLUMN; x++) {
@@ -27,85 +24,66 @@ Game::Game()
             float posY = y * (ROZMIAR_BLOKU_Y + 2.f) + 50.f;
             int L = (y < 1) ? 3 : (y < 3) ? 2 : 1;
 
-            bloki.emplace_back(sf::Vector2f(posX, posY),
-                               sf::Vector2f(ROZMIAR_BLOKU_X, ROZMIAR_BLOKU_Y), L);
-        }
-    }
-}
-
-void Game::run() {
-    while (window.isOpen()) {
-        processEvents();
-        sf::Time dt = deltaClock.restart();
-        update(dt);
-        render();
-    }
-}
-
-void Game::processEvents() {
-    while (const std::optional event = window.pollEvent()) {
-        if (event->is<sf::Event::Closed>()) {
-            window.close();
+            m_bloki.emplace_back(sf::Vector2f(posX, posY),
+                                 sf::Vector2f(ROZMIAR_BLOKU_X, ROZMIAR_BLOKU_Y), L);
         }
     }
 }
 
 void Game::update(sf::Time dt) {
     if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left)) {
-        paletka.moveLeft();
+        m_paletka.moveLeft();
     }
     if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right)) {
-        paletka.moveRight();
+        m_paletka.moveRight();
     }
-    paletka.clampToBounds(WIDTH);
+    m_paletka.clampToBounds(WIDTH);
 
-    pilka.move();
-    pilka.collideWalls(WIDTH, HEIGHT);
-    if (pilka.collidePaddle(paletka)) {
+    m_pilka.move();
+    m_pilka.collideWalls(WIDTH, HEIGHT);
+    if (m_pilka.collidePaddle(m_paletka)) {
         std::cout << "HIT PADDLE\n";
     }
 
-    for (auto& stone : bloki) {
+    for (auto& stone : m_bloki) {
         if (stone.isDestroyed()) continue;
-        if (const auto intersection = stone.getGlobalBounds().findIntersection(pilka.getBounds())) {
+        if (const auto intersection = stone.getGlobalBounds().findIntersection(m_pilka.getBounds())) {
             stone.trafienie();
             if (intersection->size.x < intersection->size.y) {
-                pilka.bounceX();
+                m_pilka.bounceX();
             } else {
-                pilka.bounceY();
+                m_pilka.bounceY();
             }
             break;
         }
     }
 
-    bloki.erase(
-        std::remove_if(bloki.begin(), bloki.end(), [](const Stone& s) { return s.isDestroyed(); }),
-        bloki.end()
+    m_bloki.erase(
+        std::remove_if(m_bloki.begin(), m_bloki.end(), [](const Stone& s) { return s.isDestroyed(); }),
+        m_bloki.end()
     );
 
-    if (bloki.empty()) {
+    if (m_bloki.empty()) {
         std::cout << "WYGRANA! KONIEC GRY\n";
-        window.close();
+        koniecGry = true;
     }
 
-    if (pilka.getY() - pilka.getRadius() > HEIGHT) {
+    if (m_pilka.getY() - m_pilka.getRadius() > HEIGHT) {
         std::cout << "MISS! KONIEC GRY\n";
-        window.close();
+        koniecGry = true;
     }
 
     if (++klatka >= 10) {
-        std::cout << "x=" << pilka.getX() << " y=" << pilka.getY()
-                  << " vx=" << pilka.getVx() << " vy=" << pilka.getVy() << std::endl;
+        std::cout << "x=" << m_pilka.getX() << " y=" << m_pilka.getY()
+                  << " vx=" << m_pilka.getVx() << " vy=" << m_pilka.getVy() << std::endl;
         klatka = 0;
     }
 }
 
-void Game::render() {
-    window.clear(sf::Color(20, 20, 30));
-    paletka.draw(window);
-    pilka.draw(window);
-    for (auto& stone : bloki) {
-        stone.draw(window);
+void Game::render(sf::RenderTarget& target) {
+    m_paletka.draw(target);
+    m_pilka.draw(target);
+    for (auto& stone : m_bloki) {
+        stone.draw(target);
     }
-    window.display();
 }

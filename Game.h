@@ -1,3 +1,4 @@
+#pragma once
 #include <SFML/Graphics.hpp>
 #include <iostream>
 #include <cmath>
@@ -23,6 +24,12 @@ public:
         shape.setOrigin({szerokosc / 2, wysokosc / 2});
         shape.setPosition({x, y});
         shape.setFillColor(sf::Color::Green);
+    }
+
+    void setPosition(sf::Vector2f pos) {
+        x = pos.x;
+        y = pos.y;
+        shape.setPosition({x, y});
     }
 
     void moveLeft() {
@@ -70,6 +77,14 @@ public:
         shape.setOrigin({radius, radius});
         shape.setPosition({x, y});
         shape.setFillColor(sf::Color::White);
+    }
+
+    void reset(sf::Vector2f pos, sf::Vector2f vel) {
+        x = pos.x;
+        y = pos.y;
+        vx = vel.x;
+        vy = vel.y;
+        shape.setPosition({x, y});
     }
 
     void move() {
@@ -150,9 +165,9 @@ public:
     void trafienie() {
         if (m_jestZniszczony) return;
         m_punktyZycia--;
+        aktualizujKolor();
         if (m_punktyZycia <= 0)
             m_jestZniszczony = true;
-        aktualizujKolor();
     }
 
     void aktualizujKolor() {
@@ -161,6 +176,7 @@ public:
     }
 
     bool isDestroyed() const { return m_jestZniszczony; }
+    int getHP() const { return m_punktyZycia; }
 
     void draw(sf::RenderTarget& target) const {
         if (!m_jestZniszczony)
@@ -170,21 +186,22 @@ public:
 
 class Game {
 private:
-    const float WIDTH = 640.f;
-    const float HEIGHT = 480.f;
+    const float WIDTH = 800.f;
+    const float HEIGHT = 600.f;
     int klatka = 0;
+    bool koniecGry = false;
 
-    sf::RenderWindow window;
-    sf::Clock deltaClock;
-    Paletka paletka;
-    Pilka pilka;
-    std::vector<Stone> bloki;
-
-    void processEvents();
-    void update(sf::Time dt);
-    void render();
+    Paletka m_paletka;
+    Pilka m_pilka;
+    std::vector<Stone> m_bloki;
 
 public:
     Game();
-    void run();
+    void update(sf::Time dt);
+    void render(sf::RenderTarget& target);
+    bool isKoniecGry() const { return koniecGry; }
+
+    Paletka& getPaletka() { return m_paletka; }
+    Pilka& getPilka() { return m_pilka; }
+    std::vector<Stone>& getBloki() { return m_bloki; }
 };
