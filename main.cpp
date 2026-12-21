@@ -1,24 +1,43 @@
 #include <SFML/Graphics.hpp>
 #include <iostream>
 #include <optional>
+#include <string>
 #include "Game.h"
 #include "Menu.h"
-#include "GameState.h"
+#include "GameSave.h"
 
 enum class GameState
 {
     Menu,
     Playing,
-    Scores,
+    Results,
     Exiting
 };
 
 int main()
 {
-    sf::RenderWindow window(sf::VideoMode({800, 600}), "Arkanoid");
+    sf::RenderWindow window(sf::VideoMode({800, 600}), "Gra arkanoid");
     window.setFramerateLimit(60);
 
-    Menu menu(static_cast<float>(window.getSize().x), static_cast<float>(window.getSize().y));
+    sf::Font font;
+    if (!font.openFromFile("arial.ttf"))
+    {
+        std::cerr << "Nie mozna wczytac czcionki arial.ttf!" << std::endl;
+    }
+
+    sf::Text tekstWynik(font);
+    tekstWynik.setCharacterSize(32);
+    tekstWynik.setFillColor(sf::Color::Yellow);
+    tekstWynik.setStyle(sf::Text::Bold);
+    tekstWynik.setPosition({200.f, 220.f});
+
+    sf::Text tekstPowrot(font);
+    tekstPowrot.setCharacterSize(20);
+    tekstPowrot.setFillColor(sf::Color::White);
+    tekstPowrot.setString("Nacisnij ESC lub ENTER, aby wrocic do menu");
+    tekstPowrot.setPosition({170.f, 290.f});
+
+    Menu menu(window.getSize().x, window.getSize().y);
     Game game;
     GameState currentState = GameState::Menu;
     sf::Clock deltaClock;
@@ -50,6 +69,7 @@ int main()
                             switch (menu.getSelectedItem())
                             {
                                 case 0:
+                                    game.reset();
                                     currentState = GameState::Playing;
                                     break;
                                 case 1:
@@ -57,20 +77,17 @@ int main()
                                     Gamestate state;
                                     if (state.loadFromFile("zapis.txt"))
                                     {
-                                        state.apply(game.getPaletka(), game.getPilka(), game.getBloki());
+                                        game.reset(false);
+                                        state.apply(game);
                                         currentState = GameState::Playing;
                                     }
                                     else
                                     {
-                                        std::cout << "Blad: nie udalo sie wczytac pliku zapis.txt!" << std::endl;
+                                        std::cout << "Nie udalo sie wczytac pliku zapis.txt!" << std::endl;
                                     }
                                     break;
                                 }
                                 case 2:
-                                    currentState = GameState::Scores;
-                                    std::cout << "Ostatnie wyniki (nacisnij ESC aby wrocic)\n";
-                                    break;
-                                case 3:
                                     currentState = GameState::Exiting;
                                     break;
                             }
@@ -85,7 +102,7 @@ int main()
                         else if (keyPressed->scancode == sf::Keyboard::Scancode::F5)
                         {
                             Gamestate state;
-                            state.capture(game.getPaletka(), game.getPilka(), game.getBloki());
+                            state.capture(game.getPaletka(), game.getPilka(), game.getWynik(), game.getBloki());
                             if (state.saveToFile("zapis.txt"))
                             {
                                 std::cout << "Gra zapisana!" << std::endl;
@@ -93,8 +110,8 @@ int main()
                         }
                         break;
 
-                    case GameState::Scores:
-                        if (keyPressed->scancode == sf::Keyboard::Scancode::Escape ||
+                    case GameState::Results:
+                        if (keyPressed->scancode == sf::Keyboard::Scancode::Escape || 
                             keyPressed->scancode == sf::Keyboard::Scancode::Enter)
                         {
                             currentState = GameState::Menu;
@@ -115,7 +132,15 @@ int main()
                 game.update(dt);
                 if (game.isKoniecGry())
                 {
-                    currentState = GameState::Exiting;
+                    if (game.isWygrana())
+                    {
+                        tekstWynik.setString("Wygrana! Wynik: " + std::to_string(game.getWynik()));
+                    }
+                    else
+                    {
+                        tekstWynik.setString("Przegrana! Wynik: " + std::to_string(game.getWynik()));
+                    }
+                    currentState = GameState::Results;
                 }
                 break;
 
@@ -139,7 +164,11 @@ int main()
                 game.render(window);
                 break;
 
-            case GameState::Scores:
+            case GameState::Results:
+                window.draw(tekstWynik);
+                window.draw(tekstPowrot);
+                break;
+
             case GameState::Exiting:
                 break;
         }
