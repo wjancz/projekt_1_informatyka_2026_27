@@ -17,13 +17,19 @@ private:
     sf::RectangleShape shape;
 
 public:
-    Paletka(float startX, float startY, float startSZER, float startWYS, float startPRED)
-        : x(startX), y(startY), szerokosc(startSZER), wysokosc(startWYS), predkosc(startPRED)
+    Paletka(float startX, float startY, float startSzerokosc, float startWysokosc, float startPredkosc)
+        : x(startX), y(startY), szerokosc(startSzerokosc), wysokosc(startWysokosc), predkosc(startPredkosc)
     {
         shape.setSize({szerokosc, wysokosc});
-        shape.setOrigin({szerokosc / 2, wysokosc / 2});
+        shape.setOrigin({szerokosc / 2.f, wysokosc / 2.f});
         shape.setPosition({x, y});
         shape.setFillColor(sf::Color::Green);
+    }
+
+    void ustawTeksture(const sf::Texture& tekstura) {
+        shape.setTexture(&tekstura);
+        shape.setTextureRect(sf::IntRect({32, 0}, {32, 8}));
+        shape.setFillColor(sf::Color::White);
     }
 
     void setPosition(sf::Vector2f pos) {
@@ -43,11 +49,11 @@ public:
     }
 
     void clampToBounds(float width) {
-        if (x - szerokosc / 2 <= 0) {
-            x = szerokosc / 2;
+        if (x - szerokosc / 2.f <= 0.f) {
+            x = szerokosc / 2.f;
         }
-        if (x + szerokosc / 2 >= width) {
-            x = width - szerokosc / 2;
+        if (x + szerokosc / 2.f >= width) {
+            x = width - szerokosc / 2.f;
         }
         shape.setPosition({x, y});
     }
@@ -66,15 +72,15 @@ class Pilka {
 private:
     float x, y;
     float vx, vy;
-    float radius;
+    float promien;
     sf::CircleShape shape;
 
 public:
-    Pilka(float startX, float startY, float startvx, float startvy, float startRadius)
-        : x(startX), y(startY), vx(startvx), vy(startvy), radius(startRadius)
+    Pilka(float startX, float startY, float startVx, float startVy, float startPromien)
+        : x(startX), y(startY), vx(startVx), vy(startVy), promien(startPromien)
     {
-        shape.setRadius(radius);
-        shape.setOrigin({radius, radius});
+        shape.setRadius(promien);
+        shape.setOrigin({promien, promien});
         shape.setPosition({x, y});
         shape.setFillColor(sf::Color::White);
     }
@@ -102,15 +108,15 @@ public:
     }
 
     void collideWalls(float width, float height) {
-        if (x - radius <= 0.f) {
-            x = radius;
+        if (x - promien <= 0.f) {
+            x = promien;
             bounceX();
-        } else if (x + radius >= width) {
-            x = width - radius;
+        } else if (x + promien >= width) {
+            x = width - promien;
             bounceX();
         }
-        if (y - radius <= 0.f) {
-            y = radius;
+        if (y - promien <= 0.f) {
+            y = promien;
             bounceY();
         }
         shape.setPosition({x, y});
@@ -122,12 +128,12 @@ public:
         float palW = p.getSzerokosc();
         float palH = p.getWysokosc();
 
-        bool nad = (x >= palX - palW / 2) && (x <= palX + palW / 2);
-        bool dotkniecie = ((y + radius) >= (palY - palH / 2)) && ((y - radius) < (palY - palH / 2));
+        bool nad = (x >= palX - palW / 2.f) && (x <= palX + palW / 2.f);
+        bool dotkniecie = ((y + promien) >= (palY - palH / 2.f)) && ((y - promien) < (palY - palH / 2.f));
 
         if (nad && dotkniecie) {
             vy = -std::abs(vy);
-            y = (palY - palH / 2) - radius;
+            y = (palY - palH / 2.f) - promien;
             shape.setPosition({x, y});
             return true;
         }
@@ -142,7 +148,48 @@ public:
     float getY() const { return y; }
     float getVx() const { return vx; }
     float getVy() const { return vy; }
-    float getRadius() const { return radius; }
+    float getRadius() const { return promien; }
+    sf::FloatRect getBounds() const { return shape.getGlobalBounds(); }
+};
+
+class Pocisk {
+private:
+    float x, y;
+    float vy;
+    float rozmiar;
+    bool jestZniszczony;
+    sf::RectangleShape shape;
+
+public:
+    Pocisk(float startX, float startY, float startVy = -8.f, float startRozmiar = 4.f)
+        : x(startX), y(startY), vy(startVy), rozmiar(startRozmiar), jestZniszczony(false)
+    {
+        shape.setSize({rozmiar, rozmiar});
+        shape.setOrigin({rozmiar / 2.f, rozmiar / 2.f});
+        shape.setPosition({x, y});
+        shape.setFillColor(sf::Color::Yellow);
+    }
+
+    void move() {
+        y += vy;
+        shape.setPosition({x, y});
+    }
+
+    void trafienie() {
+        jestZniszczony = true;
+    }
+
+    bool isDestroyed() const { return jestZniszczony; }
+
+    void draw(sf::RenderTarget& target) const {
+        if (!jestZniszczony)
+            target.draw(shape);
+    }
+
+    float getX() const { return x; }
+    float getY() const { return y; }
+    float getVy() const { return vy; }
+    float getRozmiar() const { return rozmiar; }
     sf::FloatRect getBounds() const { return shape.getGlobalBounds(); }
 };
 
@@ -150,7 +197,9 @@ class Stone : public sf::RectangleShape {
 private:
     int m_punktyZycia;
     bool m_jestZniszczony;
+    bool m_maTeksture = false;
     static const std::array<sf::Color, 4> m_colorLUT;
+    static const std::array<sf::IntRect, 4> m_rectLUT;
 
 public:
     Stone(sf::Vector2f startPos, sf::Vector2f rozmiar, int L)
@@ -158,7 +207,14 @@ public:
     {
         this->setPosition(startPos);
         this->setSize(rozmiar);
-        this->setOutlineThickness(2.f);
+        this->setOutlineThickness(1.f);
+        this->setOutlineColor(sf::Color::Black);
+        aktualizujKolor();
+    }
+
+    void ustawTeksture(const sf::Texture& tekstura) {
+        this->setTexture(&tekstura);
+        m_maTeksture = true;
         aktualizujKolor();
     }
 
@@ -171,8 +227,16 @@ public:
     }
 
     void aktualizujKolor() {
-        if (m_punktyZycia >= 0 && m_punktyZycia <= 3)
-            this->setFillColor(m_colorLUT[m_punktyZycia]);
+        if (m_punktyZycia >= 1 && m_punktyZycia <= 3) {
+            if (m_maTeksture) {
+                this->setTextureRect(m_rectLUT[m_punktyZycia]);
+                this->setFillColor(sf::Color::White);
+            } else {
+                this->setFillColor(m_colorLUT[m_punktyZycia]);
+            }
+        } else if (m_punktyZycia == 0) {
+            this->setFillColor(m_colorLUT[0]);
+        }
     }
 
     bool isDestroyed() const { return m_jestZniszczony; }
@@ -188,20 +252,34 @@ class Game {
 private:
     const float WIDTH = 800.f;
     const float HEIGHT = 600.f;
-    int klatka = 0;
     bool koniecGry = false;
+    bool wygrana = false;
+    int wynik = 0;
+    float czasPrzeladowania = 0.f;
 
-    Paletka m_paletka;
-    Pilka m_pilka;
-    std::vector<Stone> m_bloki;
+    sf::Texture teksturaPaletki;
+    sf::Texture teksturaBlokow;
+    bool czyTeksturaBlokow = false;
+
+    Paletka paletka;
+    Pilka pilka;
+    std::vector<Pocisk> pociski;
+    std::vector<Stone> bloki;
 
 public:
     Game();
+    void reset(bool tworzBloki = true);
+    void ustawTeksture();
     void update(sf::Time dt);
     void render(sf::RenderTarget& target);
-    bool isKoniecGry() const { return koniecGry; }
 
-    Paletka& getPaletka() { return m_paletka; }
-    Pilka& getPilka() { return m_pilka; }
-    std::vector<Stone>& getBloki() { return m_bloki; }
+    bool isKoniecGry() const { return koniecGry; }
+    bool isWygrana() const { return wygrana; }
+    int getWynik() const { return wynik; }
+    void setWynik(int nowyWynik) { wynik = nowyWynik; }
+
+    Paletka& getPaletka() { return paletka; }
+    Pilka& getPilka() { return pilka; }
+    std::vector<Pocisk>& getPociski() { return pociski; }
+    std::vector<Stone>& getBloki() { return bloki; }
 };
