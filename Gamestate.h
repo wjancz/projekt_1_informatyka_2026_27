@@ -17,16 +17,18 @@ private:
     sf::Vector2f paddlePosition;
     sf::Vector2f ballPosition;
     sf::Vector2f ballVelocity;
+    int score = 0;
     std::vector<BlockData> blocks;
 
 public:
     Gamestate() = default;
 
-    void capture(const Paletka& paletka, const Pilka& pilka, const std::vector<Stone>& bloki)
+    void capture(const Paletka& paletka, const Pilka& pilka, int wynik, const std::vector<Stone>& bloki)
     {
         paddlePosition = {paletka.getX(), paletka.getY()};
         ballPosition = {pilka.getX(), pilka.getY()};
         ballVelocity = {pilka.getVx(), pilka.getVy()};
+        score = wynik;
 
         blocks.clear();
         blocks.reserve(bloki.size());
@@ -51,6 +53,7 @@ public:
         file << "PADDLE " << paddlePosition.x << " " << paddlePosition.y << "\n";
         file << "BALL " << ballPosition.x << " " << ballPosition.y << " "
              << ballVelocity.x << " " << ballVelocity.y << "\n";
+        file << "SCORE " << score << "\n";
         file << "BLOCKS_COUNT " << blocks.size() << "\n";
 
         for (const auto& block : blocks)
@@ -82,8 +85,13 @@ public:
             return false;
         }
 
+        if (!(file >> label >> score))
+        {
+            return false;
+        }
+
         int blocksCount = 0;
-        if (!(file >> label >> blocksCount))
+        if (!(file >> label >> blocksCount) || blocksCount < 0)
         {
             return false;
         }
@@ -95,7 +103,11 @@ public:
         {
             float x, y;
             int hp;
-            file >> x >> y >> hp;
+            if (!(file >> x >> y >> hp))
+            {
+                blocks.clear();
+                return false;
+            }
             blocks.push_back({x, y, hp});
         }
 
@@ -103,18 +115,24 @@ public:
         return true;
     }
 
-    void apply(Paletka& p, Pilka& b, std::vector<Stone>& stones)
+    void apply(Game& game)
     {
-        p.setPosition(paddlePosition);
-        b.reset(ballPosition, ballVelocity);
+        game.getPaletka().setPosition(paddlePosition);
+        game.getPilka().reset(ballPosition, ballVelocity);
+        game.setWynik(score);
+        game.getPociski().clear();
 
+        auto& stones = game.getBloki();
         stones.clear();
-        sf::Vector2f size((800.f - (6 - 1) * 2.f) / 6, 25.f);
+        const float ROZMIAR_BLOKU_X = (800.f - (8 - 1) * 2.f) / 8.f;
+        sf::Vector2f size(ROZMIAR_BLOKU_X, 25.f);
         stones.reserve(blocks.size());
 
         for (const auto& data : blocks)
         {
             stones.emplace_back(sf::Vector2f(data.x, data.y), size, data.hp);
         }
+
+        game.ustawTeksture();
     }
 };
