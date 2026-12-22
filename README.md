@@ -56,5 +56,5 @@ Widok okna po rozgrywce
 
 Widok terminala
 
-<img width="1030" height="277" alt="image" src="https://github.com/user-attachments/assets/18b5f342-bd48-4a50-8dfa-4a852c5bd65b" />
+<img width="1459" height="461" alt="image" src="https://github.com/user-attachments/assets/e147c706-32c6-495f-8e47-641577486bd6" />
 
