@@ -9,6 +9,7 @@ Sterowanie w grze odbywa się w następujący sposób:
  - strzał pociskami (spacja)
  - zapis gry (klawisz F5)
  - powrót do menu (klawisz ESCAPE)
+
 Z kolei obsługa menu:
 - opcja w górę (stzałka w górę)
 - opcja w dół (strzałka w dół)
