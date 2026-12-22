@@ -103,7 +103,7 @@ public:
         {
             float x, y;
             int hp;
-            if (!(file >> x >> y >> hp))
+            if (!(file >> x >> y >> hp) || hp < 1 || hp > 3)
             {
                 blocks.clear();
                 return false;
