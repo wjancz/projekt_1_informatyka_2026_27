@@ -2,9 +2,41 @@
 ## Cel gry
 Celem gry jest wyeliminowanie wszystkich bloków przez gracza, zdobywając jednocześnie najwięcej punktów. W tym celu ma do dyspozycji dwa narzędzia - piłkę oraz pociski. Piłka odbija zmieniając kierunek ruchu na przeciwny odbijając się od paletki, z kolei pociski są wystrzeliwane z odpowiednim odstępem czasowym od siebie. Za strącenie bloku piłką użytkownik zdobywa 10 punktów, a za użycie pocisków 5 punktów (za każdy strącony blok). Jednocześnie gracz nie może dopuścić aby piłka spadła poniżej poziomu planszy - wtedy gra się kończy. 
 
+## Sterowanie
+Sterowanie w grze odbywa się w następujący sposób:
+ - ruch w lewo (klawisz A lub strzałka w lewo)
+ - ruch w prawo (klawisz D lub strzałka w prawo)
+ - strzał pociskami (spacja)
+ - zapis gry (klawisz F5)
+ - powrót do menu (klawisz ESCAPE)
+Z kolei obsługa menu:
+- opcja w górę (stzałka w górę)
+- opcja w dół (strzałka w dół)
+- wybierz opcję (klawisz Enter)
+- wyjście z menu (opcja WYJDŹ)
 
 
 
+## Pliki
+Paletka.h, Paletka.cpp -co  tuj jest
+Pilka.h, Pilka.cpp
+Stone.h, Stone.cpp
+Pocisk.h, Pocisk.cpp
+Game.h, Game.cpp
+GameSave.h - umożliwia zapis i wczytanie gry
+Menu.h
+main.cpp - program realizujący 
+run.bat - plik kompilujący pliki cpp
+zapis.txt - plik tekstowy z zapisanymi wartościami, umożliwiający wznowienie gry
+paletka.png, tekstury.png - pliki graficzne zawierające tekstury
+
+
+
+
+
+# Uruchamianie gry
+Krok 1: Kompilacja wszystkich plików cpp poprzez uruchomienie run.bat
+Krok 2: Uruchomienie pliku sfml-app.exe
 
 
 ## Przykładowe działanie gry
@@ -24,3 +56,4 @@ Widok okna po rozgrywce
 Widok terminala
 
 <img width="1030" height="277" alt="image" src="https://github.com/user-attachments/assets/18b5f342-bd48-4a50-8dfa-4a852c5bd65b" />
+
