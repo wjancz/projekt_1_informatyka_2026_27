@@ -19,42 +19,57 @@ Z kolei obsługa menu:
 
 
 ## Pliki
-Paletka.h, Paletka.cpp -co  tuj jest
-Pilka.h, Pilka.cpp
-Stone.h, Stone.cpp
-Pocisk.h, Pocisk.cpp
-Game.h, Game.cpp
+Paletka.h; Paletka.cpp - klasa paletki, deklaracja funkcji; definicje funkcji
+Pilka.h; Pilka.cpp - klasa piłka oraz funkcje
+Stone.h; Stone.cpp - klasa stone
+Pocisk.h; Pocisk.cpp - klasa pocisk
+Game.h; Game.cpp - logika gry
 GameSave.h - umożliwia zapis i wczytanie gry
-Menu.h
-main.cpp - program realizujący 
-run.bat - plik kompilujący pliki cpp
+Menu.h - tworzy menu i je obsługuje
+main.cpp - obsługa głównej pętli programu
+run.bat - plik kompilujący i linkujący pliki cpp
 zapis.txt - plik tekstowy z zapisanymi wartościami, umożliwiający wznowienie gry
-paletka.png, tekstury.png - pliki graficzne zawierające tekstury
+paletka.png; tekstury.png - pliki graficzne zawierające tekstury
 
 
 
+## Testowanie gry
+Pozwala przetestować podstawową logikę zdarzeń w odizolowaniu od aplikacji
 
+Krok 1: Kompilacja pliku testy.cpp oraz plików klas cpp
 
-# Uruchamianie gry
+Krok 2: Uruchomienie testy.exe
+
+## Uruchamianie gry
 Krok 1: Kompilacja wszystkich plików cpp poprzez uruchomienie run.bat
+
 Krok 2: Uruchomienie pliku sfml-app.exe
 
 
 ## Przykładowe działanie gry
 
-Widok menu
+### Widok menu
 
 <img width="799" height="633" alt="image" src="https://github.com/user-attachments/assets/27918c3d-26ce-482f-ab7c-44976070693f" />
 
-Widok okna rozgrywki 
+### Widok okna rozgrywki 
 
 <img width="797" height="630" alt="image" src="https://github.com/user-attachments/assets/617c9cb5-2e06-41c6-92d7-6115e9f2d557" />
 
-Widok okna po rozgrywce 
+### Widok okna po rozgrywce 
 
 <img width="800" height="634" alt="image" src="https://github.com/user-attachments/assets/c9ec79f2-ad4e-4847-b0f8-df58565f2514" />
 
-Widok terminala
+### Widok terminala
 
 <img width="1459" height="461" alt="image" src="https://github.com/user-attachments/assets/e147c706-32c6-495f-8e47-641577486bd6" />
+
+### Testowanie 
+
+<img width="1495" height="234" alt="image" src="https://github.com/user-attachments/assets/471de8bf-8c47-4b09-807f-6d6c42c425ee" />
+
+### Po celowym zmienieniu warunku na nieprawdziwy (zmiana współrzędnej x na wartość większą)
+
+<img width="1485" height="80" alt="image" src="https://github.com/user-attachments/assets/1b9c2c89-446a-4410-ad07-5d0882533a70" />
+
 
