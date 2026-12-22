@@ -19,17 +19,17 @@ Z kolei obsługa menu:
 
 
 ## Pliki
-Paletka.h; Paletka.cpp - klasa paletki, deklaracja funkcji; definicje funkcji
-Pilka.h; Pilka.cpp - klasa piłka oraz funkcje
-Stone.h; Stone.cpp - klasa stone
-Pocisk.h; Pocisk.cpp - klasa pocisk
-Game.h; Game.cpp - logika gry
-GameSave.h - umożliwia zapis i wczytanie gry
-Menu.h - tworzy menu i je obsługuje
-main.cpp - obsługa głównej pętli programu
-run.bat - plik kompilujący i linkujący pliki cpp
-zapis.txt - plik tekstowy z zapisanymi wartościami, umożliwiający wznowienie gry
-paletka.png; tekstury.png - pliki graficzne zawierające tekstury
+- Paletka.h; Paletka.cpp - klasa paletki, deklaracja funkcji; definicje funkcji
+- Pilka.h; Pilka.cpp - klasa piłka oraz funkcje
+- Stone.h; Stone.cpp - klasa stone
+- Pocisk.h; Pocisk.cpp - klasa pocisk
+- Game.h; Game.cpp - logika gry
+- GameSave.h - umożliwia zapis i wczytanie gry
+- Menu.h - tworzy menu i je obsługuje
+- main.cpp - obsługa głównej pętli programu
+- run.bat - plik kompilujący i linkujący pliki cpp
+- zapis.txt - plik tekstowy z zapisanymi wartościami, umożliwiający wznowienie gry
+- paletka.png; tekstury.png - pliki graficzne zawierające tekstury
 
 
 
