@@ -1,19 +1,5 @@
 #include "Game.h"
 
-const std::array<sf::Color, 4> Stone::m_colorLUT = {
-    sf::Color::Transparent,
-    sf::Color::Red,
-    sf::Color::Yellow,
-    sf::Color::Blue
-};
-
-const std::array<sf::IntRect, 4> Stone::m_rectLUT = {
-    sf::IntRect({0, 0}, {0, 0}),
-    sf::IntRect({16, 8}, {16, 8}),
-    sf::IntRect({0, 24}, {16, 8}),
-    sf::IntRect({0, 16}, {16, 8})
-};
-
 Game::Game()
     : paletka(400.f, 540.f, 100.f, 20.f, 8.f),
       pilka(400.f, 350.f, 5.5f, 4.5f, 7.f)
